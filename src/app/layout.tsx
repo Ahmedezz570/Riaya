@@ -2,8 +2,14 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/app/contexts/AuthContext";
 import Header from '@/components/Header';
+import { Poppins } from "next/font/google";
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"], 
+});
 export const metadata: Metadata = {
-  title: "Hospital HMS",
+  title: "Riaya",
   description: "Healthcare Management System",
 };
 
@@ -14,7 +20,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body>
+      <body className={poppins.className}>
         <AuthProvider>
             <Header />
           {children}
