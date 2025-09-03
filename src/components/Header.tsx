@@ -9,12 +9,12 @@ import { Menu, X, } from 'lucide-react';
 const Header = () => {
 
   const links = [
-    { href: "/", label: "Home" },
+    // { href: "/", label: "Home" },
     { href: "/services", label: "Services" },
     { href: "/doctors", label: "Doctors" },
     { href: "/departments", label: "Departments" },
-    { href: "/about", label: "About US" },
-    { href: "/contact", label: "Contact US" },
+    { href: "/about", label: "About" },
+    { href: "/contact", label: "Contact" },
   ];
   const router = useRouter();
   const pathname = usePathname();
@@ -23,16 +23,15 @@ const Header = () => {
     <header className="bg-white shadow-sm border-b border-gray-100 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <Link href="/" className="flex items-center space-x-3">
+         <Link href="/" className="flex items-center ">
+
             <div className="w-10 h-10 bg-gradient-to-br from-medical-500 to-hospital-600 rounded-lg flex items-center justify-center">
               <span className="text-white font-bold text-lg">H</span>
             </div>
-            <div className="hidden sm:block">
-              <h1 className="text-xl font-bold" style={{ color: "#4200ff" }}>
+            <div className="ml-[-40px] sm:block ">
+              <h1 className="text-xl font-bold " style={{ color: "#4200ff" }}>
                 Riaya
-
               </h1>
-
             </div>
           </Link>
 
@@ -55,7 +54,7 @@ const Header = () => {
           <div className="flex items-center space-x-3">
             <Button
               className="bg-white text-[#4200ff] border border-[#4200ff] font-semibold px-4 py-2 rounded-lg hover:bg-[#4200ff] hover:text-white transition-colors"
-              onClick={() => router.push('/register')}
+              onClick={() => router.push('/login')}
             >
               Sign In
             </Button>
@@ -86,20 +85,13 @@ const Header = () => {
       {isMobileMenuOpen && (
         <div className="md:hidden border-t border-gray-100 py-4 animate-slide-in">
           <nav className="flex flex-col space-y-4">
-            <Link
-              href="/departments"
+            {/* <Link
+              href="/"
               className="text-gray-700 hover:text-medical-600 transition-colors px-2"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              Departments
-            </Link>
-            <Link
-              href="/doctors"
-              className="text-gray-700 hover:text-medical-600 transition-colors px-2"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              Find Doctors
-            </Link>
+              Home
+            </Link> */}
             <Link
               href="/services"
               className="text-gray-700 hover:text-medical-600 transition-colors px-2"
@@ -108,11 +100,25 @@ const Header = () => {
               Services
             </Link>
             <Link
+              href="/doctors"
+              className="text-gray-700 hover:text-medical-600 transition-colors px-2"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Doctors
+            </Link>
+            <Link
+              href="/departments"
+              className="text-gray-700 hover:text-medical-600 transition-colors px-2"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              Departments
+            </Link>
+            <Link
               href="/about"
               className="text-gray-700 hover:text-medical-600 transition-colors px-2"
               onClick={() => setIsMobileMenuOpen(false)}
             >
-              About
+              About 
             </Link>
             <Link
               href="/contact"

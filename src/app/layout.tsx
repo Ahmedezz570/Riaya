@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/app/contexts/AuthContext";
 import Header from '@/components/Header';
+import Footer from "@/components/Footer";
 import { Poppins } from "next/font/google";
 
 const poppins = Poppins({
@@ -24,6 +25,7 @@ export default function RootLayout({
         <AuthProvider>
             <Header />
           {children}
+          <Footer />
         </AuthProvider>
       </body>
     </html>

@@ -6,12 +6,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Badge } from '@/components/ui/badge';
 import Footer from '@/components/Footer';
 import {
-  Heart,
-  Brain,
-  Eye,
-  Baby,
-  Bone,
-  Stethoscope,
   Clock,
   Star,
   Users,
@@ -19,11 +13,9 @@ import {
   Shield,
   Award,
   ArrowRight,
-  Phone,
-  MapPin,
-  Mail
 } from 'lucide-react';
 import  {departments , featuredDoctors }  from '@/components/Dummy';
+import { useRouter } from 'next/navigation';
 const Index = () => {
 
 
@@ -34,7 +26,7 @@ const Index = () => {
     { icon: Award, value: '15+', label: 'Years Experience' }
   ];
 
- 
+  const router = useRouter();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -149,7 +141,7 @@ const Index = () => {
 
           <div className="text-center mt-12">
             <Link href="/departments">
-              <Button size="lg" className="btn-medical">
+              <Button size="lg" className="btn-medical" onClick={()=>{router.push('/departments')}}>
                 View All Departments
                 <ArrowRight className="ml-2 h-5 w-5" />
               </Button>
@@ -212,7 +204,6 @@ const Index = () => {
 
       
 
-      <Footer />
       
     </div>
   );
