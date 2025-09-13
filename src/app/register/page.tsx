@@ -33,28 +33,35 @@ const RegisterForm = () => {
     setIsLoading(true);
     setError("");
 
-    try {
+  
     
-      if (name && phone && password) {
-        toast({
-          title: "Registration successful 🎉",
-          description: "You can now log in with your credentials.",
-        });
-        router.push("/login"); 
-      } else {
-        setError("All fields are required");
-        toast({
-          title: "Error",
-          description: "Please fill in all fields.",
-          variant: "destructive",
-        });
-      }
+      try {
+     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+  phoneNumber: phone,  
+  password,
+  username: name
+}),
+
+    });
+     const data = await response.json();
+
+    if (!response.ok) {
+      setError(data.message || "Invalid email or password");
+      return;
+    }
+
+    toast({ title: "Register successful" });
+    router.push("/login");
     } catch (err) {
       setError("Something went wrong");
     } finally {
       setIsLoading(false);
     }
-  };
+  
+};
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-medical-50 to-hospital-50 flex items-center justify-center p-4">

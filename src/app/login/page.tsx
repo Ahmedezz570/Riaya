@@ -19,6 +19,7 @@ import { useToast } from "@/hooks/use-toast";
 const LoginForm = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
@@ -26,46 +27,43 @@ const LoginForm = () => {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError("");
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setIsLoading(true);
+  setError("");
 
-    try {
-      // ✨ TODO: replace with real login API
-      if (email === "admin@hospital.com" && password === "admin123") {
-        toast({
-          title: "Login Successful 🎉",
-          description: "Welcome back to Riaya",
-        });
-        router.push("/dashboard"); // redirect after login
-      } else {
-        setError("Invalid email or password");
-        toast({
-          title: "Error",
-          description: "Invalid email or password",
-          variant: "destructive",
-        });
-      }
-    } catch (err) {
-      setError("Something went wrong");
-    } finally {
-      setIsLoading(false);
+  try {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+  phoneNumber: email,  
+  password,
+  username: name
+}),
+
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      setError(data.message || "Invalid email or password");
+      return;
     }
-  };
 
-  // Demo credentials for easy testing
-  const demoCredentials = [
-    { role: "Super Admin", email: "admin@hospital.com", password: "admin123" },
-    { role: "Doctor", email: "doctor@hospital.com", password: "doctor123" },
-    { role: "Staff", email: "staff@hospital.com", password: "staff123" },
-    { role: "Patient", email: "patient@hospital.com", password: "patient123" },
-  ];
+    toast({ title: "Login successful" });
+    router.push("/");
+  } catch (err) {
+    setError("Something went wrong");
+  } finally {
+    setIsLoading(false);
+  }
+};
 
-  const fillDemoCredentials = (email: string, password: string) => {
-    setEmail(email);
-    setPassword(password);
-  };
+
+
+
+  
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-medical-50 to-hospital-50 flex items-center justify-center p-4">
@@ -93,17 +91,18 @@ const LoginForm = () => {
                 </Alert>
               )}
 
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="your@email.com"
-                  required
-                />
-              </div>
+             <div className="space-y-2">
+  <Label htmlFor="phoneNumber">Phone Number</Label>
+  <Input
+    id="phoneNumber"
+    type="text"
+    value={email}
+    onChange={(e) => setEmail(e.target.value)}
+    placeholder="Enter your phone number"
+    required
+  />
+</div>
+
 
               <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
@@ -131,6 +130,17 @@ const LoginForm = () => {
                     )}
                   </Button>
                 </div>
+              </div>
+               <div className="space-y-2">
+                <Label htmlFor="email">Name</Label>
+                <Input
+                  id="name"
+                  type="name"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="name"
+                  required
+                />
               </div>
 
                           <Button
