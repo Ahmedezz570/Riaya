@@ -15,6 +15,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/app/contexts/AuthContext"; // ✅ استدعاء الـ AuthContext
 
 const RegisterForm = () => {
   const [name, setName] = useState("");
@@ -27,41 +28,28 @@ const RegisterForm = () => {
 
   const router = useRouter();
   const { toast } = useToast();
+  const { register } = useAuth(); // ✅ استدعاء دالة register من AuthContext
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
-  
-    
-      try {
-     const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-  phoneNumber: phone,  
-  password,
-  username: name
-}),
+    try {
+      await register({
+        username : name ,
+        phoneNumber : phone ,
+        password,
+      });
 
-    });
-     const data = await response.json();
-
-    if (!response.ok) {
-      setError(data.message || "Invalid email or password");
-      return;
-    }
-
-    toast({ title: "Register successful" });
-    router.push("/login");
-    } catch (err) {
-      setError("Something went wrong");
+      toast({ title: "Register successful" });
+      router.push("/login");
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
     } finally {
       setIsLoading(false);
     }
-  
-};
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-medical-50 to-hospital-50 flex items-center justify-center p-4">
@@ -143,7 +131,7 @@ const RegisterForm = () => {
 
               <Button
                 type="submit"
-               className="w-full text-white bg-[#4200ff] hover:bg-[#3600cc]"
+                className="w-full text-white bg-[#4200ff] hover:bg-[#3600cc]"
                 disabled={isLoading}
               >
                 {isLoading ? (

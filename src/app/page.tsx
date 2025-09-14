@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import Footer from '@/components/Footer';
+import { getAllDepartments } from "../../API/Departements";
 import {
   Clock,
   Star,
@@ -18,7 +19,7 @@ import  {departments , featuredDoctors }  from '@/components/Dummy';
 import { useRouter } from 'next/navigation';
 const Index = () => {
 
-
+// console.log("Depatements :- ",departments);
   const stats = [
     { icon: Users, value: '50+', label: 'Expert Doctors' },
     { icon: Calendar, value: '10K+', label: 'Appointments' },
@@ -32,14 +33,14 @@ const Index = () => {
     <div className="min-h-screen bg-gray-50">
       
       {/* Hero Section */}
-      <section className="bg-white text-gray-900">
+      <section className="bg-gradient-to-r from-medical-600 to-hospital-600 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div className="space-y-8">
               <div>
                <h1 className="text-4xl md:text-6xl font-bold leading-tight">
-  <span style={{ color: "#4200ff" }}>We Care</span>
-  <span className="block text-black">About Your Health</span>
+  <span style={{ color: "#f5f3fbff" }}>We Care</span>
+  <span className="block text-white">About Your Health</span>
 </h1>
 
                 <p className="text-xl text-medical-100 mt-6 max-w-lg">

@@ -5,23 +5,13 @@
   Baby,
   Bone,
   Stethoscope,
-  Clock,
-  Star,
-  Users,
-  Calendar,
-  Shield,
-  Award,
-  ArrowRight,
-  Phone,
-  MapPin,
-  Mail
 } from 'lucide-react';
  export const departments = [
     {
       id: 1,
       name: 'Cardiology',
       icon: Heart,
-      description: 'Heart and cardiovascular care',
+      description: '  ',
       doctorCount: 8,
       color: 'bg-red-100 text-red-700',
       iconColor: 'text-red-600'

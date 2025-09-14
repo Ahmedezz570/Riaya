@@ -15,15 +15,15 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
+import { useAuth } from "@/app/contexts/AuthContext"; 
 const LoginForm = () => {
-  const [email, setEmail] = useState("");
+  const [phoneNumber, setphoneNumber] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-
+  const { login } = useAuth();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -33,26 +33,27 @@ const handleSubmit = async (e: React.FormEvent) => {
   setError("");
 
   try {
-    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-  phoneNumber: email,  
-  password,
-  username: name
-}),
+   
+//  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}auth/login`, {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({ phoneNumber, password }),
+//     });
 
-    });
+//     const data = await response.json();
 
-    const data = await response.json();
+//     if (!response.ok) {
+//       throw new Error(data.message || "Invalid phone or password");
+//     }
+ 
+    await login(phoneNumber, password);
+// console.log({ phoneNumber, password });
+    
 
-    if (!response.ok) {
-      setError(data.message || "Invalid email or password");
-      return;
-    }
+
 
     toast({ title: "Login successful" });
-    router.push("/");
+    console.log("Login successful");
   } catch (err) {
     setError("Something went wrong");
   } finally {
@@ -96,8 +97,8 @@ const handleSubmit = async (e: React.FormEvent) => {
   <Input
     id="phoneNumber"
     type="text"
-    value={email}
-    onChange={(e) => setEmail(e.target.value)}
+    value={phoneNumber}
+    onChange={(e) => setphoneNumber(e.target.value)}
     placeholder="Enter your phone number"
     required
   />
@@ -131,7 +132,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   </Button>
                 </div>
               </div>
-               <div className="space-y-2">
+               {/* <div className="space-y-2">
                 <Label htmlFor="email">Name</Label>
                 <Input
                   id="name"
@@ -141,7 +142,7 @@ const handleSubmit = async (e: React.FormEvent) => {
                   placeholder="name"
                   required
                 />
-              </div>
+              </div> */}
 
                           <Button
                               type="submit"

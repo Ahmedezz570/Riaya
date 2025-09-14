@@ -1,124 +1,112 @@
 "use client";
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "@/hooks/use-toast";
+import {User} from "../../../types/User";
 
-export type UserRole = 'super_admin' | 'doctor' | 'receptionist' | 'patient';
-
-export interface User {
-  id: string;
-  name: string;
-  email: string;
-  role: UserRole;
-  avatar?: string;
-  phone?: string;
-  department?: string;
-  specialization?: string;
-}
 
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (phoneNumber: string, password: string, username?: string) => Promise<void>;
   logout: () => void;
-  register: (userData: Partial<User> & { email: string; password: string }) => Promise<void>;
+  register: (userData: Partial<User> & { phoneNumber: string; password: string }) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error("useAuth must be used within an AuthProvider");
   return context;
 };
 
-// Mock users for demo
-const mockUsers: (User & { password: string })[] = [
-  {
-    id: '1',
-    name: 'Dr. Sarah Johnson',
-    email: 'admin@hospital.com',
-    password: 'admin123',
-    role: 'super_admin',
-    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&h=150&fit=crop&crop=faces',
-  },
-  {
-    id: '2',
-    name: 'Dr. Michael Chen',
-    email: 'doctor@hospital.com',
-    password: 'doctor123',
-    role: 'doctor',
-    department: 'Cardiology',
-    specialization: 'Interventional Cardiology',
-    avatar: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=150&h=150&fit=crop&crop=faces',
-  },
-  {
-    id: '3',
-    name: 'Emily Rodriguez',
-    email: 'staff@hospital.com',
-    password: 'staff123',
-    role: 'receptionist',
-    avatar: 'https://images.unsplash.com/photo-1594824388549-7ad78c25254a?w=150&h=150&fit=crop&crop=faces',
-  },
-  {
-    id: '4',
-    name: 'John Smith',
-    email: 'patient@hospital.com',
-    password: 'patient123',
-    role: 'patient',
-    phone: '+1-234-567-8900',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=faces',
-  },
-];
-
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const router = useRouter();
 
+  
   useEffect(() => {
-    const savedUser = localStorage.getItem('hospital_user');
+    const savedUser = localStorage.getItem("hospital_user");
     if (savedUser) {
       setUser(JSON.parse(savedUser));
     }
   }, []);
 
-  const login = async (email: string, password: string) => {
-    const foundUser = mockUsers.find(u => u.email === email && u.password === password);
-    if (foundUser) {
-      const { password: _, ...userWithoutPassword } = foundUser;
-      setUser(userWithoutPassword);
-      localStorage.setItem('hospital_user', JSON.stringify(userWithoutPassword));
-    } else {
-      throw new Error('Invalid credentials');
+  const login = async (phoneNumber: string, password: string) => {
+    const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phoneNumber, password }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Invalid phone or password");
     }
+
+    const loggedInUser: User = {
+  role: data.data.user.role,
+  username: data.data.user.name,
+  phoneNumber: data.data.user.phoneNumber,
+  token: data.data.token,
+};
+console.log(data)
+console.log(loggedInUser);
+    setUser(loggedInUser);
+    localStorage.setItem("hospital_user", JSON.stringify(loggedInUser));
+    toast({ title: "Login successful" });
   };
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem('hospital_user');
+    localStorage.removeItem("hospital_user");
+    router.push("/");
   };
 
-  const register = async (userData: Partial<User> & { email: string; password: string }) => {
-    // In a real app, this would make an API call
-    const newUser: User = {
-      id: Date.now().toString(),
-      name: userData.name || '',
-      email: userData.email,
-      role: userData.role || 'patient',
-      avatar: userData.avatar,
-      phone: userData.phone,
-    };
-    setUser(newUser);
-    localStorage.setItem('hospital_user', JSON.stringify(newUser));
+  
+  const register = async (userData: Partial<User> & { phoneNumber: string; password: string }) => {
+    try {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(userData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Registration failed");
+      }
+
+      const newUser: User = {
+        id: data.id,
+        username: data.name,
+        phoneNumber: data.phone,
+        role: data.role,
+        token: data.token,
+      };
+
+      setUser(newUser);
+      localStorage.setItem("hospital_user", JSON.stringify(newUser));
+      toast({ title: "Registration successful" });
+      router.push("/");
+    } catch (err: any) {
+      throw new Error(err.message || "Something went wrong");
+    }
   };
 
   return (
-    <AuthContext.Provider value={{
-      user,
-      isAuthenticated: !!user,
-      login,
-      logout,
-      register,
-    }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: !!user,
+        login,
+        logout,
+        register,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
